@@ -1,4 +1,4 @@
-// Simulador de ...
+// Simulador de alimento para mascotas
 
 // bandera para finalizar el bucle
 let entrada = true
@@ -8,16 +8,43 @@ let validarOpcion = true
 let nombres = ''
 
 // Cantidad aprox de alimento que una mascota consumiria al mes (en kilos)
-const alimento_chico = 2
-const alimento_mediano = 5
-const alimento_grande = 10
+const alimentoChico = 2
+const alimentoMediano = 5
+const alimentoGrande = 10
 
 // calculos
-let costo_alimento_kilo = 0
-let cantidad_mascotas = 0
-let total_kilos_alimento_mensual = 0
-let costo_total_alimento_mensual = 0
+let costoAlimentoKilo = 0
+let cantidadMascotas = 0
+let totalKilosAlimentoMensual = 0
+let costoTotalAlimentoMensual = 0
 let resumen
+
+
+//funciones
+function validarPrecioAlimento(precio) {
+    while (isNaN(precio) || precio <= 0) {
+        alert('El precio ingresado no es válido. Debe ser un número mayor a cero.');
+        precio = parseFloat(prompt('Ingresa nuevamente el precio de 1 kg de alimento:'));
+    }
+
+    return precio;
+}
+
+const calcularCostoTotalAlimentoMensual = (cantidadKilos, costoPorKilo) => {
+    return cantidadKilos * costoPorKilo;
+};
+
+function calcularResumenMensual(cantidadMascotas, nombres, totalKilosAlimentoMensual, costoAlimentoKilo) {
+    const costoTotalAlimentoMensual = calcularCostoTotalAlimentoMensual(totalKilosAlimentoMensual, costoAlimentoKilo);
+    return `
+    REPORTE MENSUAL:\n
+    Cantidad de mascotas: ${cantidadMascotas}\n
+    Nombres: ${nombres}\n
+    Alimento necesario por mes: ${totalKilosAlimentoMensual} kg\n
+    Costo total del alimento: $${costoTotalAlimentoMensual}
+`;
+}
+
 
 // programa
 alert(
@@ -25,7 +52,8 @@ alert(
     'Registra a tus mascotas y calcula cuánto alimento necesitas comprar por mes y cuál será el costo total.'
 )
 
-costo_alimento_kilo = parseFloat(prompt('¿Cuál es el precio de 1 kg de alimento para mascotas?'))
+costoAlimentoKilo = parseFloat(prompt('¿Cuál es el precio de 1 kg de alimento para mascotas?'))
+costoAlimentoKilo = validarPrecioAlimento(costoAlimentoKilo);
 
 while(entrada){
     let nombre = prompt('Ingresa el nombre de tu mascota:')
@@ -39,15 +67,15 @@ while(entrada){
         ))
         switch (opt_tamanio) {
             case 1:
-                total_kilos_alimento_mensual += alimento_chico
+                totalKilosAlimentoMensual += alimentoChico
                 validarOpcion = false
                 break
             case 2:
-                total_kilos_alimento_mensual += alimento_mediano
+                totalKilosAlimentoMensual += alimentoMediano
                 validarOpcion = false
                 break
             case 3:
-                total_kilos_alimento_mensual += alimento_grande
+                totalKilosAlimentoMensual += alimentoGrande
                 validarOpcion = false
                 break
             default:
@@ -59,7 +87,7 @@ while(entrada){
     validarOpcion = true
     
     // contadores
-    cantidad_mascotas += 1
+    cantidadMascotas += 1
     nombres += `${nombre} - `
 
     while(validarOpcion){
@@ -86,14 +114,6 @@ while(entrada){
     validarOpcion = true
 }
 
-costo_total_alimento_mensual = total_kilos_alimento_mensual * costo_alimento_kilo
-
-resumen = `
-    REPORTE MENSUAL:\n
-    Cantidad de mascotas: ${cantidad_mascotas}\n
-    Nombres: ${nombres}\n
-    Alimento necesario por mes: ${total_kilos_alimento_mensual} kg\n
-    Costo total del alimento: $${costo_total_alimento_mensual}
-`
-
+// resultado
+resumen = calcularResumenMensual(cantidadMascotas, nombres, totalKilosAlimentoMensual, costoAlimentoKilo)
 alert(resumen)
