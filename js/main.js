@@ -1,35 +1,40 @@
 class Comanda {
-    constructor(cliente, pedido, precio, prioritaria) {
+    constructor(id, cliente, pedido, precio, prioridad) {
+        this.id = id
         this.cliente = cliente;
         this.pedido = pedido;
         this.precio = precio;
-        this.prioritaria = prioritaria;
+        this.prioridad = prioridad;
     }
 }
 
 
-const listaComandas = [{
+let listaComandas = [{
+    id: 1,
     cliente: "Juan",
     pedido: "Torta de chocolate",
     precio: 15000,
-    prioritaria: true
+    prioridad: true
 },
 {
+    id: 2,
     cliente: "Maria",
     pedido: "Cheesecake",
     precio: 20000,
-    prioritaria: true
+    prioridad: true
 },
-{
+{   
+    id: 3,
     cliente: "Pedro",
     pedido: "Lemon pie",
     precio: 18000,
-    prioritaria: false  
+    prioridad: false  
 }]
+
 
 /// agrega y muestra la que que agrego
 function agregarComanda(comanda) {
-    if (comanda.prioritaria) {
+    if (comanda.prioridad) {
         listaComandas.unshift(comanda)
         console.log('Se agrego la siguiente comanda prioritaria:')
         console.table(comanda)
@@ -40,15 +45,25 @@ function agregarComanda(comanda) {
     }  
 }
 
-/// borra y muestra lo que que borro
-function cancelarUltimaComanda() {
-    if (listaComandas.length === 0) {
-        console.log('No hay comandas pendientes')
+function obtenerNuevoId(listaComandas){
+    const ultimaComanda = listaComandas[listaComandas.length - 1]
+    const ultimoId = ultimaComanda.id
+    return ultimoId + 1
+}
+
+// borra y muestra lo que que borro
+function borrarComanda(idComanda) {
+    if (!idComanda) {
+        console.log('No hay comanda que borrar')
         return
     }
-    const comandaCancelada = listaComandas.pop()
-    console.log('Se cancelo la siguiente comanda:')
-    console.table(comandaCancelada)
+    const comandaBorrada = listaComandas.find(comanda=>comanda.id === idComanda)
+    listaComandas = listaComandas.filter(comanda=>comanda.id !==idComanda)
+
+    console.log('Se borro la siguiente comanda:')
+    console.table(comandaBorrada)
+
+    return listaComandas 
 }
 
 
@@ -59,96 +74,160 @@ function buscarComandas(palabraClave) {
     if (resultado.length > 0) {
         console.log('Resultado de la busqueda:')
         console.table(resultado)
+        return resultado
     } else {
         console.log('No se encontraron resultados')
+        return
     }
 }
 
 
-/// muestra todas las comandas
-function mostrarComandas() {
-    console.log('Comandas pendientes:')
-    console.table(listaComandas)
+/// funciones que validan los input del formulario
+function validarCliente(cliente){
+    return cliente && typeof cliente === 'string' && cliente !== ''
+}
+
+function validarPedido(pedido){
+    return pedido && typeof pedido === 'string' && pedido !== ''
+}
+
+function convertirPrecio(precio){
+    if (typeof precio === 'string' && precio !== ''){
+        const precioCovertido = Number(precio)
+        if (Number.isInteger(precioCovertido)){
+            return precioCovertido
+        }
+    }
+    return 'el precio tiene que ser un numero valido'
+}
+
+function validarPrecio(precio){
+    precio = convertirPrecio(precio)
+    return precio !== null && precio > 0
+}
+
+function validarPrioridad(prioridad){
+    prioridad = Boolean(prioridad)
+    return typeof prioridad === 'boolean'
+}
+
+/// HTML:
+function renderizarListaComandasHTML(listaComandas){
+
+    listaComandasHtml.innerHTML = '';
+    resultadoListaHtml.textContent = '';
+
+    if (!listaComandas || listaComandas.length === 0){
+        resultadoListaHtml.textContent = `No se encontraron comandas.`
+        return
+    }
+
+    listaComandas.forEach(comanda => {
+        const li = document.createElement('li')
+        const div = document.createElement('div')
+
+        const cliente = document.createElement('p')
+        const pedido = document.createElement('p')
+        const precio = document.createElement('p')
+        const prioridad = document.createElement('p')
+
+        cliente.textContent = `Cliente: ${comanda.cliente}`
+        pedido.textContent = `Pedido: ${comanda.pedido}`
+        precio.textContent = `Precio: ${comanda.precio}`
+        prioridad.textContent = `Prioridad: ${comanda.prioridad ? 'Es prioritaria' : 'No es prioritaria'}`
+
+        const botonBorrar = document.createElement('button')
+        botonBorrar.dataset.id = String(comanda.id)
+        botonBorrar.classList.add('btn-borrar')
+        botonBorrar.textContent = 'Borrar Comanda'
+
+        div.append(cliente, pedido, precio, prioridad)
+        li.append(div, botonBorrar)
+        listaComandasHtml.appendChild(li)
+        
+    });
+
+    resultadoListaHtml.textContent = `Se encontraron: ${listaComandas.length} comandas.`
 }
 
 
-/// crear nueva comanda
-function crearNuevaComanda(prioritario) {
-    let cliente = prompt('Nombre del cliente')
-    let pedido = prompt('Ingresa el pedido')
-    let precio = parseFloat(prompt('Ingresa el precio'))
-
-    const nuevoPedido = new Comanda (cliente, pedido, precio, prioritario)
-    agregarComanda(nuevoPedido)
-} 
+/// ---------------------------------------------------
+const buscadorHtml = document.getElementById('buscador')
+const listaComandasHtml = document.getElementById('lista-comandas')
+const resultadoListaHtml = document.getElementById('resultado-lista')
+const formulario = document.querySelector('#formulario')
+const resultadoFormulario = document.getElementById('resultado-formulario')
 
 
-// aplica descuento a todas las comandas
-function aplicarDescuentoGeneral() {
-    const comandasDescuento = listaComandas.map(comanda => {
-        return {
-            ...comanda,
-            precio: comanda.precio * 0.8
+/// primero el buscador :) 
+if (buscadorHtml && listaComandasHtml && resultadoListaHtml) {
+    /// primero voy a rederizr la lista
+    renderizarListaComandasHTML(listaComandas)
+
+    buscadorHtml.addEventListener('input', (event)=>{
+        const clave = buscadorHtml.value
+        const listaEnconrada = buscarComandas(clave)
+        renderizarListaComandasHTML(listaEnconrada)
+    })
+}
+
+/// ahora voy por el formulario
+if (formulario && resultadoFormulario){
+    formulario.addEventListener('submit',(event)=>{
+        event.preventDefault()
+
+        const datos = new FormData(formulario)
+
+        const cliente = datos.get('cliente')
+        const pedido = datos.get('pedido')
+        const precio = datos.get('precio')
+        const prioridad = datos.get('prioridad')
+
+        /// ahora voy a armar funciones para validarme aca cada uno
+        if (
+            !validarCliente(cliente.trim()) ||
+            !validarPedido(pedido.trim()) ||
+            !validarPrecio(precio.trim())
+        ){
+            resultadoFormulario.textContent = 'Los datos enviados no son validos: Intenta otra vez'
+        }
+
+        const nuevaComanda = {
+            id : obtenerNuevoId(listaComandas), // por el momento esto esta fijo :p no es lo ideal
+            cliente: cliente,
+            pedido: pedido,
+            precio: precio,
+            prioridad: prioridad === 'on' ? true : false
+        }
+
+        agregarComanda(nuevaComanda)
+        resultadoFormulario.textContent = `Se agrego con exito la comanda de: ${nuevaComanda.cliente}`
+        renderizarListaComandasHTML(listaComandas)
+        formulario.reset()
+    })
+}
+
+
+if (listaComandasHtml && resultadoListaHtml){
+    listaComandasHtml.addEventListener('click', (event)=>{
+        const objetivo = event.target
+
+        /// esta parte la estoy sacando del manual de typescript: concepto delegacion de eventos
+        if (objetivo instanceof Element){
+            const boton = objetivo.closest('button.btn-borrar')
+
+            if (boton && listaComandasHtml.contains(boton)){
+                console.log('paso por aca')
+                
+                const idTexto = boton.dataset.id
+                const idNumero = Number(idTexto)
+
+                if (Number.isInteger(idNumero)){
+                    const nuevaLista = borrarComanda(idNumero)
+                    renderizarListaComandasHTML(nuevaLista)
+                    resultadoListaHtml.textContent = `Eliminamos a la comanda con el id ${idNumero}`
+                }
+            }
         }
     })
-
-    console.log('Comandas con descuento del 20%:')
-    console.table(comandasDescuento)
-}
-
-
-/// muestra la ganancia total de todas las comandas
-function gananciaTotalComandas() {
-    const total = listaComandas.reduce((acumulador, comanda) => acumulador + comanda.precio, 0)
-    return console.log(`La ganancia total es: ${total}`)
-}
-
-
-
-let entrada = true
-while (entrada) {
-    let opt = Number(prompt(`
-        Selecciona una opcion del 1 al 5: \n\n
-        1 - registrar un pedido \n
-        2 - registrar un pedido con prioridad \n
-        3 - buscar un pedido \n
-        4 - cancelar el ultimo pedido \n
-        5 - mostrar todos los pedidos pendientes \n
-        6 - aplicar descuento del 20% a todos los pedidos \n
-        7 - mostrar la ganancia total \n
-        8 - salir del programa
-        `))
-
-    switch (opt) {
-        case 1:
-            crearNuevaComanda(false) 
-            break
-        case 2:
-            crearNuevaComanda(true) 
-            break
-        case 3:
-            let palabraClave = prompt('Ingresa el pedido que estas buscando')
-            if (palabraClave !== null && palabraClave !== '') {
-                buscarComandas(palabraClave)
-            }
-            break
-        case 4:
-            cancelarUltimaComanda()
-            break
-        case 5:
-            mostrarComandas() 
-            break
-        case 6:
-            aplicarDescuentoGeneral()
-            break
-        case 7:
-            gananciaTotalComandas()
-            break
-        case 8:
-            entrada = false
-            break
-        default:
-            alert('Opcion incorrecta, ingresa un numero del 1 al 8')
-            break
-    }
 }

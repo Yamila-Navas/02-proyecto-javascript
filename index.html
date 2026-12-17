@@ -4,12 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="style.css">
     <script defer src="./js/main.js"></script>
-    <!-- <script defer src="./js/clase.js"></script> -->
+    <!-- <script defer src="./js/clases-envivo.js"></script> -->
 
     <title>Document</title>
 </head>
 <body>
-    <h1>Proyecto JS</h1>
+    <h1>Menu: Comandas de Restobar</h1>
+
+    <div class="contenedor-buscador">
+        <label for="buscador">Buasca por pedido</label>
+        <input type="search" id="buscador" name="buscador">
+    </div>
+    
+    <ul id="lista-comandas">
+    </ul>
+
+    <p id="resultado-lista"></p>
+
+    <h2>Formulario: Registrar comandas</h2>
+
+    <form id="formulario">
+        <div>
+            <label for="cliente">Cliente</label>
+            <input type="text" id="cliente" name="cliente" required>
+        </div>
+
+        <div>
+            <label for="pedido">Pedido</label>
+            <input type="text" id="pedido" name="pedido" required>
+        </div>
+
+        <div>
+            <label for="precio">Precio</label>
+            <input type="number" id="precio" name="precio" required>
+        </div>
+
+        <div>
+            <label for="prioridad">Tiene prioridad</label>
+            <input type="checkbox" id="prioridad" name="prioridad">
+        </div>
+
+        <p id="resultado-formulario"></p>
+
+        <button id="btn-submit" type="submit">Registrar</button>
+    </form>
 </body>
 </html>

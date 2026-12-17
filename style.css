@@ -1,0 +1,118 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+body { 
+    margin: 20px;
+}
+
+.contenedor-buscador{
+    display: flex;
+    gap: 2rem;
+    width: 100%;
+    max-width: max-content;
+    padding: 20px 10px;
+    margin: 20px 0;
+    border: 1px solid rgb(160, 150, 137);
+    border-radius: 8px;
+    background-color: rgba(250, 235, 215, 0.905);
+}
+
+#lista-comandas{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 20px;
+
+    width: 100%;
+    max-width: 350px;
+
+    padding: 20px 10px;
+    border: 1px solid rgb(160, 150, 137);
+    border-radius: 8px;
+    background-color: rgba(250, 235, 215, 0.905);
+}
+
+#resultado-lista {
+    display: flex;
+    justify-content: start;
+    align-items: start;
+
+    font-weight: 600;
+    
+    width: 100%;
+    max-width: 350px;
+    margin: 20px 0;
+
+    padding: 20px 10px;
+    border: 1px solid rgb(160, 150, 137);
+    border-radius: 8px;
+}
+
+.btn-borrar {
+    background-color: rgba(237, 63, 63, 0.556);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+.btn-borrar:hover {
+    background-color: rgba(237, 63, 63, 0.796);
+}
+
+
+#resultado-formulario {
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    
+    width: 100%;
+    max-width: 350px;
+    margin: 5px 0;
+    font-weight: 600;
+}
+
+
+#formulario {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 350px;
+
+    padding: 20px 10px;
+    margin: 20px 0;
+    border: 1px solid rgb(160, 150, 137);
+    border-radius: 8px;
+    background-color: rgba(250, 235, 215, 0.905);
+}
+
+#formulario  div {
+    width: 100%;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+}
+
+#btn-submit{
+    background-color: rgba(112, 83, 3, 0.556);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+#btn-submit:hover {
+    background-color: rgba(112, 83, 3, 0.83);
+}
